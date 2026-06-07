@@ -71,7 +71,7 @@ python -m agent.main --model ollama/llama3.1:8b
 ### Running with sandbox tools
 
 ```powershell
-python -m agent.main --sandbox-tools
+
 ```
 
 ### Recommended alias if the CLI is not on PATH
@@ -79,6 +79,7 @@ python -m agent.main --sandbox-tools
 ```powershell
 cd "c:\Users\Shiva\Downloads\ml-automation-agent\ML AUTOMATION"
 python -m agent.main
+git push -u origin main --force
 ```
 
 ## Local Models
@@ -280,3 +281,5 @@ If you use ML Automation Agent in your work, please cite it using:
   year =         {2026}
 }
 ```
+cd "c:\Users\Shiva\Downloads\ml-automation-agent\ML AUTOMATION"
+python -m pip install -e .
