@@ -16,6 +16,7 @@ from agent.core.agent_loop import (
     _MAX_LLM_RETRIES,
     _LLM_RATE_LIMIT_RETRY_DELAYS,
     _LLM_RETRY_DELAYS,
+    _friendly_error_message,
     _is_context_overflow_error,
     _is_rate_limit_error,
     _is_transient_error,
@@ -93,6 +94,17 @@ def test_other_transient_uses_short_schedule():
 def test_non_transient_returns_none():
     err = Exception("invalid request: bad parameter")
     assert _retry_delay_for(err, 0) is None
+
+
+def test_hf_depleted_monthly_credits_gets_friendly_message():
+    err = Exception(
+        "Error code: 402 - You have depleted your monthly included credits. "
+        "Purchase pre-paid credits to continue using Inference Providers."
+    )
+    msg = _friendly_error_message(err)
+    assert msg is not None
+    assert "credits are depleted" in msg
+    assert "ollama/llama3.1:8b" in msg
 
 
 def test_rate_limit_total_budget_covers_token_bucket_recovery():

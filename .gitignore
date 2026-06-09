@@ -59,6 +59,7 @@ eval/
 scratch/
 session_logs/
 /logs
+*.log
 hf-agent-leaderboard/
 skills/
 .claude/

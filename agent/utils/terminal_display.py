@@ -153,10 +153,26 @@ def print_init_done(tool_count: int = 0) -> None:
     f.write(
         f"{_I}\033[38;2;255;200;80m/help for commands · /model to switch · /quit to exit{reset}\n\n"
     )
-    # Ready message — minimal padding
+    bright = "\033[38;2;235;235;225m"
+    bold_gold = "\033[1;38;2;255;200;80m"
+    f.write(f"{bright}\n")
     f.write(
-        f"{_I}\033[38;2;255;200;80mReady. Let's build something impressive.{reset}\n"
+        f"{_I}Hello! I'm ML Automation Agent, ready to help with ML engineering\n"
     )
+    f.write(
+        f"{_I}on the Hugging Face ecosystem - training, fine-tuning, data\n"
+    )
+    f.write(f"{_I}processing, inference, or evaluation.\n\n")
+    f.write(f"{_I}What would you like to work on? For example:\n\n")
+    examples = [
+        ("Fine-tune a model", " (SFT, DPO, GRPO) on a dataset"),
+        ("Process or audit a dataset", ""),
+        ("Run inference or evaluation", " on a model"),
+        ("Research", " the best training recipe for a task"),
+    ]
+    for title, rest in examples:
+        f.write(f"{_I}- {bold_gold}{title}{reset}{bright}{rest}\n")
+    f.write(f"\n{_I}Just describe your goal and I'll take it from there.{reset}\n")
     f.flush()
 
 

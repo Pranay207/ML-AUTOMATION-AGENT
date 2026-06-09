@@ -1,7 +1,7 @@
-"""Particle coalesce effect for the HUGGING FACE ML AGENT logo.
+"""Particle coalesce effect for the HUGGING FACE ML AUTOMATION AGENT logo.
 
 Random particles swirl in from the edges, converge to form the text
-"HUGGING FACE / ML AGENT", hold briefly, then the final frame is printed.
+"HUGGING FACE / ML / AUTOMATION AGENT", hold briefly, then the final frame is printed.
 Rendered with braille characters for high detail.
 
 Based on Leandro's particle_coalesce.py demo.
@@ -71,11 +71,20 @@ def run_particle_logo(console: Console, hold_seconds: float = 1.5) -> None:
 
     canvas = BrailleCanvas(term_width, term_height)
 
-    # Get target positions from text
-    text_pixels_line1 = text_to_pixels("HUGGING FACE", scale=2)
-    text_pixels_line2 = text_to_pixels("ML AGENT", scale=2)
+    def build_text_layout(scale: int, gap: int):
+        lines = [
+            text_to_pixels("HUGGING FACE", scale=scale),
+            text_to_pixels("ML", scale=scale),
+            text_to_pixels("AUTOMATION AGENT", scale=scale),
+        ]
+        bounds = [get_bounds(pixels) for pixels in lines]
+        widths = [max_x - min_x + 1 for min_x, max_x, _, _ in bounds]
+        heights = [max_y - min_y + 1 for _, _, min_y, max_y in bounds]
+        total_h = sum(heights) + gap * (len(lines) - 1)
+        return lines, bounds, widths, heights, total_h
 
-    # Calculate dimensions for centering
+    # Calculate dimensions for centering. Use the large logo when it fits;
+    # compact terminals get a smaller version instead of clipped text.
     def get_bounds(pixels):
         if not pixels:
             return 0, 0, 0, 0
@@ -83,26 +92,31 @@ def run_particle_logo(console: Console, hold_seconds: float = 1.5) -> None:
         ys = [p[1] for p in pixels]
         return min(xs), max(xs), min(ys), max(ys)
 
-    min_x1, max_x1, min_y1, max_y1 = get_bounds(text_pixels_line1)
-    min_x2, max_x2, min_y2, max_y2 = get_bounds(text_pixels_line2)
+    gap = 6
+    text_lines, text_bounds, widths, heights, total_h = build_text_layout(
+        scale=2, gap=gap
+    )
+    fits_large = (
+        max(widths) <= canvas.pixel_width - 8
+        and total_h <= canvas.pixel_height - 8
+    )
+    if not fits_large:
+        gap = 3
+        text_lines, text_bounds, widths, heights, total_h = build_text_layout(
+            scale=1, gap=gap
+        )
 
-    w1, h1 = max_x1 - min_x1 + 1, max_y1 - min_y1 + 1
-    w2, h2 = max_x2 - min_x2 + 1, max_y2 - min_y2 + 1
-
-    total_h = h1 + 6 + h2  # gap between lines
-    start_y = (canvas.pixel_height - total_h) // 2
-
-    # Center line 1
-    offset_x1 = (canvas.pixel_width - w1) // 2 - min_x1
-    offset_y1 = start_y - min_y1
-    targets_1 = [(p[0] + offset_x1, p[1] + offset_y1) for p in text_pixels_line1]
-
-    # Center line 2
-    offset_x2 = (canvas.pixel_width - w2) // 2 - min_x2
-    offset_y2 = start_y + h1 + 6 - min_y2
-    targets_2 = [(p[0] + offset_x2, p[1] + offset_y2) for p in text_pixels_line2]
-
-    all_targets = targets_1 + targets_2
+    start_y = max(0, (canvas.pixel_height - total_h) // 2)
+    all_targets = []
+    current_y = start_y
+    for pixels, bounds, width, height in zip(
+        text_lines, text_bounds, widths, heights
+    ):
+        min_x, _, min_y, _ = bounds
+        offset_x = max(0, (canvas.pixel_width - width) // 2) - min_x
+        offset_y = current_y - min_y
+        all_targets.extend((p[0] + offset_x, p[1] + offset_y) for p in pixels)
+        current_y += height + gap
 
     # Subsample for performance — take every Nth pixel
     step = max(1, len(all_targets) // 1500)

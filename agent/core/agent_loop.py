@@ -559,10 +559,17 @@ def _friendly_error_message(error: Exception) -> str | None:
             "To switch models, use the /model command."
         )
 
-    if "insufficient" in err_str and "credit" in err_str:
+    if (
+        ("insufficient" in err_str and "credit" in err_str)
+        or ("depleted" in err_str and "credit" in err_str)
+        or ("402" in err_str and "credit" in err_str)
+        or ("purchase pre-paid credits" in err_str)
+    ):
         return (
-            "Insufficient Hugging Face Inference Providers credits. Add credits "
-            "or upgrade your HF account to continue."
+            "Your Hugging Face Inference Providers credits are depleted.\n\n"
+            "Add pre-paid credits, upgrade to HF Pro, switch to another HF token "
+            "with available credits, or use a local model such as "
+            "`python -m agent.main --model ollama/llama3.1:8b`."
         )
 
     if "not supported by provider" in err_str or "no provider supports" in err_str:
